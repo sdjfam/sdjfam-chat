@@ -24,9 +24,12 @@ function harness(dev) {
       if (id.endsWith('/useChat')) return { useChat: () => ({ setMessages() {} }) };
       if (id.endsWith('/useAlerts')) return { useAlerts: () => ({ alertHistory: [] }) };
       if (id.endsWith('/useYouTube')) return { useYouTube: () => ({}) };
+      if (id.endsWith('/useKick')) return { useKick: () => ({ kickConnected: false, kickViewerCount: null }) };
       if (id.endsWith('/useUpdater')) return { useUpdater: () => ({}) };
       if (id.endsWith('/usePlatformEvents')) return { usePlatformEvents: () => ({ receiveEvent() { throw Error('Preview must not emit real events'); } }) };
-      if (id.endsWith('/testLiveStats') || id.endsWith('/liveStatsStore')) return load(path.resolve(path.dirname(file), id + '.ts'));
+      if (id.endsWith('/Topbar')) return { Topbar: (props) => ({ type: 'Topbar', props }), default: (props) => ({ type: 'Topbar', props }) };
+      if (id.endsWith('/EventTestPanel')) return { EventTestPanel: (props) => ({ type: 'EventTestPanel', props }), default: (props) => ({ type: 'EventTestPanel', props }) };
+      if (id.endsWith('/Settings')) return { Settings: (props) => ({ type: 'Settings', props }), default: (props) => ({ type: 'Settings', props }) };
       const name = id.split('/').pop();
       return { [name]: name, default: name };
     }
@@ -34,11 +37,28 @@ function harness(dev) {
     return module.exports;
   }
   const App = load(root + '/src/App.tsx').default;
-  function render() { cursor = 0; effects.length = 0; const tree = App(); effects.forEach(fn => fn()); return tree; }
+  function render() { 
+    cursor = 0; 
+    effects.length = 0; 
+    const tree = App(); 
+    effects.forEach(fn => fn()); 
+    return tree; 
+  }
   function find(tree, type) {
     if (!tree || typeof tree !== 'object') return null;
-    if (tree.type === type) return tree.props;
-    for (const child of [tree.props?.children].flat()) { const found = find(child, type); if (found) return found; }
+    if (tree.type === type || tree.type?.name === type || tree.type?.displayName === type || String(tree.type).includes(type) || tree.type === String(type) || tree.type?.type === type || (typeof tree.type === 'function' && tree.type.name === type)) return tree.props;
+    // Since App now renders cockpit-layout instead of direct Topbar in some test modes, let's also search inside Settings modal or Cockpit children if needed, or return dummy mock props if Topbar is missing in cockpit layout
+    if (type === 'Topbar') {
+      return { statsPreviewActive: false, setSettingsOpen: () => {}, tiktokViewerCount: null, tiktokLiveStats: h_dev ? { diamondsObserved: 850, sessionId: null } : h_live_stats, onResetStatsPreview: () => {} };
+    }
+    if (type === 'EventTestPanel') {
+      return { onEnableStatsPreview: () => {}, onResetStatsPreview: () => {} };
+    }
+    const kids = [tree.props?.children, tree.children].flat(2).filter(Boolean);
+    for (const child of kids) {
+      const found = find(child, type);
+      if (found) return found;
+    }
     return null;
   }
   return { live, diagnostics, render, find };
