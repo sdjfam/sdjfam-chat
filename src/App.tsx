@@ -1,15 +1,11 @@
-import { TIKTOK_STATS_PREVIEW } from "./events/testLiveStats";
+
 import { EventTestPanel } from "./events/EventTestPanel";
 import { usePlatformEvents } from "./events/usePlatformEvents";
 import { useEffect, useState } from "react";
-import { AlertHistory } from "./alerts/AlertHistory";
 import AlertOverlay from "./alerts/AlertOverlay";
 import { useAlerts } from "./alerts/useAlerts";
 import "./App.css";
-import { ChatMessages } from "./chat/ChatMessages";
 import { useChat } from "./chat/useChat";
-import { Settings } from "./components/Settings";
-import { Topbar } from "./components/Topbar";
 import { startFrontendDiagnostics, updateDiagnosticSnapshot } from "./diagnostics";
 import { TikTokSettings } from "./platforms/tiktok/TikTokSettings";
 import { useTikTok } from "./platforms/tiktok/useTikTok";
@@ -19,6 +15,17 @@ import { useYouTube } from "./platforms/youtube/useYouTube";
 import { YouTubeSettings } from "./platforms/youtube/YouTubeSettings";
 import { UpdatePopup } from "./updater/UpdatePopup";
 import { useUpdater } from "./updater/useUpdater";
+import { SidebarNav } from "./components/SidebarNav";
+import { DashboardView } from "./components/views/DashboardView";
+import { MultiChatView } from "./components/views/MultiChatView";
+import { PlatformsView } from "./components/views/PlatformsView";
+import { ObsStudioView } from "./components/views/ObsStudioView";
+import { SpotifyView } from "./components/views/SpotifyView";
+import { ActivityFeedView } from "./components/views/ActivityFeedView";
+import { StatisticsView } from "./components/views/StatisticsView";
+import { ModerationView } from "./components/views/ModerationView";
+import { SettingsView } from "./components/views/SettingsView";
+import { useKick } from "./platforms/kick/useKick";
 
 function App() {
   useEffect(() => startFrontendDiagnostics(), []);
@@ -35,9 +42,11 @@ function App() {
     receiveEvent: events.receiveEvent,
     setMessages: chat.setMessages,
   });
+  const kick = useKick();
   const updater = useUpdater();
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  // Memory-only and dev-only. Never replace the real hook state or diagnostics.
+  const [activeTab, setActiveTab] = useState("dashboard");
+
+  // Memory-only and dev-only stats preview
   const [statsPreviewEnabled, setStatsPreviewEnabled] = useState(false);
   const statsPreviewActive = import.meta.env.DEV && statsPreviewEnabled;
 
@@ -69,37 +78,82 @@ function App() {
       {updater.updatePopupOpen && updater.updateVersion && (
         <UpdatePopup {...updater} />
       )}
-      <Topbar
-        {...twitch}
-        {...youtube}
-        {...tiktok}
-        {...updater}
-        {...(statsPreviewActive ? {
-          tiktokLiveStats: TIKTOK_STATS_PREVIEW,
-          tiktokConnected: true,
-          tiktokViewerCount: TIKTOK_STATS_PREVIEW.currentViewers,
-        } : {})}
-        statsPreviewActive={statsPreviewActive}
-        onResetStatsPreview={() => setStatsPreviewEnabled(false)}
-        settingsOpen={settingsOpen}
-        setSettingsOpen={setSettingsOpen}
-      />
-      <div className="main-content-layout">
-        <ChatMessages {...chat} {...twitch} {...youtube} {...tiktok} />
-        <AlertHistory alertHistory={alerts.alertHistory} tiktokJoins={events.tiktokJoins} />
+
+      <div className="cockpit-layout">
+        <SidebarNav activeTab={activeTab} setActiveTab={setActiveTab} />
+
+        <div className="main-cockpit-content">
+          {activeTab === "dashboard" && (
+            <DashboardView
+              twitchConnected={twitch.twitchConnected}
+              twitchViewerCount={twitch.twitchViewerCount}
+              youtubeConnected={youtube.youtubeConnected}
+              youtubeViewerCount={youtube.youtubeViewerCount}
+              tiktokConnected={tiktok.tiktokConnected}
+              tiktokViewerCount={tiktok.tiktokViewerCount}
+              kickConnected={kick.kickConnected}
+              kickViewerCount={kick.kickViewerCount}
+              setActiveTab={setActiveTab}
+            />
+          )}
+
+          {activeTab === "multichat" && (
+            <MultiChatView
+              {...chat}
+              {...twitch}
+              {...youtube}
+              {...tiktok}
+            />
+          )}
+
+          {activeTab === "platforms" && (
+            <PlatformsView
+              {...twitch}
+              {...youtube}
+              {...tiktok}
+            />
+          )}
+
+          {activeTab === "obs" && <ObsStudioView />}
+
+          {activeTab === "spotify" && <SpotifyView />}
+
+          {activeTab === "activity" && (
+            <ActivityFeedView
+              alertHistory={alerts.alertHistory}
+              tiktokJoins={events.tiktokJoins}
+            />
+          )}
+
+          {activeTab === "stats" && (
+            <StatisticsView
+              twitchViewerCount={twitch.twitchViewerCount}
+              youtubeViewerCount={youtube.youtubeViewerCount}
+              tiktokViewerCount={tiktok.tiktokViewerCount}
+            />
+          )}
+
+          {activeTab === "moderation" && <ModerationView />}
+
+          {activeTab === "settings" && (
+            <SettingsView>
+              <EventTestPanel
+                {...events}
+                statsPreviewActive={statsPreviewActive}
+                onEnableStatsPreview={() => {
+                  if (import.meta.env.DEV) {
+                    setStatsPreviewEnabled(true);
+                  }
+                }}
+                onResetStatsPreview={() => setStatsPreviewEnabled(false)}
+              />
+              <TwitchSettings {...twitch} />
+              <YouTubeSettings {...youtube} />
+              <TikTokSettings {...tiktok} />
+            </SettingsView>
+          )}
+        </div>
       </div>
-      {settingsOpen && (
-        <Settings setSettingsOpen={setSettingsOpen}>
-          <EventTestPanel {...events}
-            statsPreviewActive={statsPreviewActive}
-            onEnableStatsPreview={() => { if (import.meta.env.DEV) { setStatsPreviewEnabled(true); setSettingsOpen(false); } }}
-            onResetStatsPreview={() => setStatsPreviewEnabled(false)}
-          />
-          <TwitchSettings {...twitch} />
-          <YouTubeSettings {...youtube} />
-          <TikTokSettings {...tiktok} />
-        </Settings>
-      )}
     </main>
   );
 }
