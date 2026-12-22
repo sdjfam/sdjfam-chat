@@ -13,12 +13,14 @@
     "test:live-stats": "node --test tests/live-stats.test.cjs tests/tiktok-sidecar.test.mjs tests/tiktok-hook.test.cjs"
   },
   "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-opener": "^2",
     "@tauri-apps/plugin-shell": "^2.3.6",
     "@tauri-apps/plugin-updater": "^2.11.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
+    "tailwindcss": "^4.3.5",
     "tiktok-live-connector": "^2.4.4",
     "tmi.js": "^1.8.5"
   },
