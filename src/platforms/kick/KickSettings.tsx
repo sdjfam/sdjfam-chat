@@ -10,16 +10,11 @@ export function KickSettings() {
           <KickIcon />
           <h3>Kick Integratie</h3>
         </div>
-        <span className="badge warning">Onderzoek & Placeholder</span>
+        <span className="badge warning">Placeholder</span>
       </div>
       <p style={{ color: "#8f96a6", fontSize: 13, lineHeight: 1.5, margin: "10px 0 16px" }}>
-        Kick livestream- en chatintegratie wordt voorbereid. Volgens het technische ontwikkelplan is de officiële public API voor Kick nog in ontwikkeling of beperkt beschikbaar. Deze sectie toont de status en opties zodra stabiele API-toegang gegarandeerd is.
+        Kick livestream- en chatintegratie wordt voorbereid.
       </p>
-      <div style={{ display: "flex", gap: 10 }}>
-        <button type="button" className="settings-action-btn" disabled style={{ opacity: 0.6, cursor: "not-allowed" }}>
-          Koppel Kick Kanaal (Binnenkort)
-        </button>
-      </div>
     </div>
   );
 }

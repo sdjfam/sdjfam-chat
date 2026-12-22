@@ -1531,6 +1531,92 @@ UPDATE POPUP
   .status-row { gap: 6px; }
 }
 
-/* Explicit development preview marker doubles as an immediate reset. */
-.stats-preview-reset { border: 1px solid #8d7032; border-radius: 4px; padding: 1px 5px; background: #332812; color: #f1ce80; font-size: 9px; font-weight: 700; line-height: 1.2; cursor: pointer; }
-.stats-preview-reset:focus-visible { outline: 2px solid #f1ce80; outline-offset: 2px; }
+.cockpit-view-container.scrollable {
+  overflow-y: auto !important;
+  max-height: calc(100vh - 40px);
+  padding-bottom: 40px;
+}
+
+.platforms-grid-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 30px;
+}
+
+/* =========================
+   BUTTON DESIGN SYSTEM
+   ========================= */
+
+.cockpit-btn {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.cockpit-btn.primary {
+  background: #79a8ff;
+  color: #090b10;
+  border-color: #9bbfff;
+}
+
+.cockpit-btn.primary:hover {
+  background: #9bbfff;
+  box-shadow: 0 4px 14px rgba(121, 168, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+.cockpit-btn.primary:active {
+  transform: translateY(0);
+}
+
+.cockpit-btn.secondary {
+  background: #141822;
+  color: #f5f7fb;
+  border-color: #2f3648;
+}
+
+.cockpit-btn.secondary:hover {
+  background: #1c212e;
+  border-color: #79a8ff;
+  color: #79a8ff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  transform: translateY(-1px);
+}
+
+.cockpit-btn.danger {
+  background: #ff2c55;
+  color: #ffffff;
+  border-color: #ff476d;
+}
+
+.cockpit-btn.danger:hover {
+  background: #ff476d;
+  box-shadow: 0 4px 14px rgba(255, 44, 85, 0.35);
+  transform: translateY(-1px);
+}
+
+.cockpit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.cockpit-btn.small {
+  min-height: 32px;
+  padding: 0 14px;
+  font-size: 12px;
+  border-radius: 16px;
+}
+
