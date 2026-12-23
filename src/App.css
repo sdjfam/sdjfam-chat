@@ -1,4 +1,4 @@
-
+﻿
 * {
   box-sizing: border-box;
 }
@@ -1620,3 +1620,443 @@ UPDATE POPUP
   border-radius: 16px;
 }
 
+
+/* =========================================
+   SDJFAM DASHBOARD — ACTIVITY FEED LAYOUT
+   ========================================= */
+
+.dashboard-view {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.dashboard-sections-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr);
+  align-items: start;
+  gap: 18px;
+  min-width: 0;
+}
+
+.dashboard-sections-split.feed-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dashboard-main-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.dashboard-panel {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #252a35;
+  border-radius: 14px;
+  background: rgba(15, 18, 25, 0.94);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+}
+
+.dashboard-panel .panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.activity-feed-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.activity-feed-wrapper {
+  min-width: 0;
+  max-height: 520px;
+  min-height: 180px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.activity-feed-wrapper .alerts-panel {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.activity-feed-wrapper .alerts-history-list {
+  flex: initial;
+  min-height: 0;
+  overflow: visible;
+}
+
+.activity-feed-wrapper .alerts-empty-state {
+  min-height: 180px;
+}
+
+@media (max-width: 900px) {
+  .dashboard-sections-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .activity-feed-wrapper {
+    max-height: 420px;
+  }
+}
+
+@media (max-width: 620px) {
+  .dashboard-panel {
+    padding: 13px;
+  }
+
+  .dashboard-panel .panel-header {
+    align-items: flex-start;
+  }
+
+  .activity-feed-wrapper {
+    max-height: 360px;
+  }
+}
+
+
+
+
+/* =====================================================
+   SDJFAM CHAT — RESTORED V0.1.14 WORKSPACE
+   ===================================================== */
+
+/* Main application shell */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Topbar stays above navigation and content */
+.topbar {
+  flex-shrink: 0;
+  width: 100%;
+  flex-wrap: nowrap;
+  min-height: 74px;
+  padding: 0 20px;
+}
+
+.status-row {
+  flex-wrap: nowrap;
+  max-width: none;
+}
+
+/* Main cockpit layout */
+.cockpit-layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.control-sidebar {
+  display: flex;
+  flex: 0 0 220px;
+  flex-direction: column;
+  min-height: 0;
+  padding: 16px 12px;
+  border: 1px solid #252a35;
+  border-radius: 14px;
+  background: rgba(15, 18, 25, 0.96);
+  overflow-y: auto;
+}
+
+.sidebar-brand-box {
+  padding: 8px 10px 20px;
+  border-bottom: 1px solid #252a35;
+}
+
+.sidebar-brand-box h2 {
+  margin: 0;
+  color: #79a8ff;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.sidebar-brand-box span {
+  display: block;
+  margin-top: 5px;
+  color: #8f96a6;
+  font-size: 11px;
+}
+
+.sidebar-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 18px;
+}
+
+.sidebar-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #aeb6c5;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.sidebar-nav-item:hover {
+  background: rgba(121, 168, 255, 0.08);
+  color: #ffffff;
+}
+
+.sidebar-nav-item.active {
+  border-color: rgba(121, 168, 255, 0.22);
+  background: rgba(121, 168, 255, 0.13);
+  color: #79a8ff;
+}
+
+.sidebar-icon {
+  width: 22px;
+  text-align: center;
+  font-size: 16px;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 18px 8px 5px;
+}
+
+.live-pill {
+  color: #ff526d;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* Main screen container */
+.main-cockpit-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Multi Chat workspace */
+.chat-workspace {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 12px;
+}
+
+.workspace-toolbar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid #252a35;
+  border-radius: 12px;
+  background: rgba(20, 23, 31, 0.9);
+}
+
+.workspace-title h2 {
+  margin: 0;
+  color: #f0f3f9;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.workspace-title p {
+  margin: 4px 0 0;
+  color: #8f96a6;
+  font-size: 11px;
+}
+
+.workspace-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.workspace-controls .cockpit-btn {
+  white-space: nowrap;
+}
+
+.chat-workspace .main-content-layout {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+  gap: 12px;
+  overflow: hidden;
+}
+
+.chat-workspace .main-content-layout.chat-collapsed {
+  grid-template-columns: minmax(240px, 1fr);
+}
+
+.chat-workspace .main-content-layout.feed-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.workspace-chat-column,
+.workspace-feed-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Restore original chat and alerts panel sizing */
+.workspace-chat-column .chat-panel,
+.workspace-feed-column .alerts-panel {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.workspace-feed-column .alerts-history-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.workspace-empty-state {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 0;
+  border: 1px solid #252a35;
+  border-radius: 14px;
+  background: rgba(15, 18, 25, 0.94);
+  color: #f0f3f9;
+  text-align: center;
+}
+
+.workspace-empty-state p {
+  margin: 0;
+  color: #8f96a6;
+  font-size: 12px;
+}
+
+/* Responsive layout */
+@media (max-width: 1050px) {
+  .control-sidebar {
+    flex-basis: 185px;
+  }
+
+  .chat-workspace .main-content-layout {
+    grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .app-shell {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding: 12px;
+  }
+
+  .status-row {
+    flex-wrap: wrap;
+  }
+
+  .cockpit-layout {
+    gap: 8px;
+  }
+
+  .control-sidebar {
+    flex-basis: 58px;
+    padding: 10px 5px;
+  }
+
+  .sidebar-brand-box {
+    padding: 8px 0 14px;
+    text-align: center;
+  }
+
+  .sidebar-brand-box h2 {
+    font-size: 11px;
+  }
+
+  .sidebar-brand-box span,
+  .sidebar-label,
+  .sidebar-footer {
+    display: none;
+  }
+
+  .sidebar-nav-item {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .sidebar-icon {
+    width: auto;
+  }
+
+  .chat-workspace .main-content-layout {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+  }
+
+  .workspace-chat-column,
+  .workspace-feed-column {
+    min-height: 280px;
+  }
+}
+
+@media (max-width: 480px) {
+  .workspace-toolbar {
+    align-items: flex-start;
+  }
+
+  .workspace-controls {
+    width: 100%;
+  }
+
+  .workspace-controls .cockpit-btn {
+    flex: 1;
+    font-size: 10px;
+  }
+}

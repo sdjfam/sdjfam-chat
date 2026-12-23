@@ -8,11 +8,9 @@ type SidebarNavProps = {
 export function SidebarNav({ activeTab, setActiveTab }: SidebarNavProps) {
   const navItems = [
     { id: "dashboard", label: "Dashboard", icon: "📊" },
-    { id: "multichat", label: "Multi Chat", icon: "💬" },
     { id: "platforms", label: "Platforms", icon: "🌐" },
     { id: "obs", label: "OBS Studio", icon: "🎛️" },
     { id: "spotify", label: "Spotify", icon: "🎵" },
-    { id: "activity", label: "Activity Feed", icon: "⚡" },
     { id: "stats", label: "Statistieken", icon: "📈" },
     { id: "moderation", label: "Moderatie", icon: "🛡️" },
     { id: "settings", label: "Instellingen", icon: "⚙️" },
@@ -24,6 +22,7 @@ export function SidebarNav({ activeTab, setActiveTab }: SidebarNavProps) {
         <h2>SDJFAM</h2>
         <span>Stream Control Center</span>
       </div>
+
       <nav className="sidebar-nav-list">
         {navItems.map((item) => (
           <button
@@ -37,6 +36,7 @@ export function SidebarNav({ activeTab, setActiveTab }: SidebarNavProps) {
           </button>
         ))}
       </nav>
+
       <div className="sidebar-footer">
         <span className="live-pill">● LIVE ENGINE v0.2</span>
       </div>
