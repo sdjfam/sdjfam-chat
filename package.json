@@ -14,24 +14,28 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "@tauri-apps/api": "^2",
-    "@tauri-apps/plugin-opener": "^2",
-    "@tauri-apps/plugin-shell": "^2.3.6",
-    "@tauri-apps/plugin-updater": "^2.11.0",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-opener": "^2.7.3",
+    "@tauri-apps/plugin-shell": "^2.6.0",
+    "@tauri-apps/plugin-updater": "^2.14.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
     "tiktok-live-connector": "^2.4.4",
     "tmi.js": "^1.8.5"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2",
-    "@types/react": "^19.1.8",
-    "@types/react-dom": "^19.1.6",
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@types/tmi.js": "^1.8.6",
-    "@vitejs/plugin-react": "^4.6.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "bun": "^1.4.2",
-    "typescript": "~5.8.3",
-    "vite": "^7.0.4"
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }
