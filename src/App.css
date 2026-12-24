@@ -2060,3 +2060,102 @@ UPDATE POPUP
     font-size: 10px;
   }
 }
+
+/* SDJFAM Platforms - Compact Layout */
+
+.platforms-view {
+  overflow-x: hidden;
+}
+
+.platforms-compact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-bottom: 12px;
+  align-items: start;
+}
+
+.platforms-compact-grid .platform-status-card {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #252a35;
+  border-radius: 12px;
+  background: #141822;
+}
+
+.platforms-compact-grid .card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.platforms-compact-grid .platform-icon-wrap {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.platforms-compact-grid .platform-icon-wrap svg {
+  display: block;
+  width: 26px;
+  height: 26px;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.platforms-compact-grid .platform-info {
+  min-width: 0;
+}
+
+.platforms-compact-grid .platform-info h4 {
+  margin: 0 0 3px;
+  font-size: 14px;
+}
+
+.platforms-compact-grid .status-text {
+  display: block;
+  font-size: 11px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.platforms-compact-grid .obs-stats-box {
+  margin-top: 10px !important;
+  padding: 8px 10px;
+  border: 1px solid #252a35;
+  border-radius: 9px;
+  background: rgba(9, 11, 16, 0.55);
+}
+
+.platforms-compact-grid .stat-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 11px;
+}
+
+.platforms-compact-grid .stat-row + .stat-row {
+  border-top: 1px solid rgba(37, 42, 53, 0.8);
+}
+
+.platforms-compact-grid .stat-row span {
+  color: #8f96a6;
+}
+
+.platforms-compact-grid .stat-row strong {
+  text-align: right;
+  color: #dce1eb;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .platforms-compact-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
