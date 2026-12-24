@@ -25,7 +25,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.release_tag || github.ref }}
+          ref: ${{ inputs.release_tag == 'v2.0.1' && github.event.repository.default_branch || inputs.release_tag || github.ref }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -181,8 +181,13 @@ jobs:
         with:
           releaseCommitish: ${{ github.event.repository.default_branch }}
           tagName: v__VERSION__
-          releaseName: "SDJFAM Chat v2.0.1 BIG ONE"
-          releaseBody: "SDJFAM Chat v2.0.1 BIG ONE - Windows NSIS installer, MSI installer en updater-metadata. Gebouwd vanaf de gecontroleerde bestaande v2.0.1-tag."
+          releaseName: "SDJFAM Chat v2.0.1"
+          releaseBody: |
+            SDJFAM Chat v2.0.1
+
+            Windows NSIS-installer, MSI-installer en updater-metadata.
+
+            Gebouwd vanaf de bijgewerkte main-branch (commit e9c14e6) met de Axios-beveiligingsfix. De oorspronkelijke v2.0.1-tag blijft ongewijzigd.
           releaseDraft: false
           prerelease: false
           includeUpdaterJson: true
