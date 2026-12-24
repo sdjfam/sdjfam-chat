@@ -10,7 +10,8 @@
     "tauri": "tauri",
     "build:sidecar": "bun build ./tiktok-chat-helper.mjs --compile --target=bun-windows-x64 --outfile ./src-tauri/binaries/tiktok-chat-helper-x86_64-pc-windows-msvc.exe && node scripts/prepare-sidecar.mjs",
     "dev:tauri": "npm run build:sidecar && npm run dev",
-    "test:live-stats": "node --test tests/live-stats.test.cjs tests/tiktok-sidecar.test.mjs tests/tiktok-hook.test.cjs"
+    "test:live-stats": "node --test tests/live-stats.test.cjs tests/tiktok-sidecar.test.mjs tests/tiktok-hook.test.cjs",
+    "release:next": "node scripts/release-next.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

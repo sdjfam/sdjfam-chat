@@ -35,6 +35,14 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+
+      - name: Verify Bun
+        run: bun --version
+
       - name: Install frontend dependencies
         run: npm ci
 
