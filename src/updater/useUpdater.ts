@@ -1,44 +1,31 @@
+
 import { check } from "@tauri-apps/plugin-updater";
+import { relaunch } from "@tauri-apps/plugin-process";
 import { useEffect, useRef, useState } from "react";
-import { diagnosticError, diagnosticLog, recordDiagnosticEvent } from "../diagnostics";
+import {
+  diagnosticError,
+  diagnosticLog,
+  recordDiagnosticEvent,
+} from "../diagnostics";
 
 export function useUpdater() {
-  const [
-    updateVersion,
-    setUpdateVersion,
-  ] =
+  const [updateVersion, setUpdateVersion] =
     useState<string | null>(null);
 
-  const [
-    updateInstalling,
-    setUpdateInstalling,
-  ] =
+  const [updateInstalling, setUpdateInstalling] =
     useState(false);
 
-  const [
-    updateStatus,
-    setUpdateStatus,
-  ] =
+  const [updateStatus, setUpdateStatus] =
     useState("");
 
-  const [
-    updateNotes,
-    setUpdateNotes,
-  ] =
+  const [updateNotes, setUpdateNotes] =
     useState("");
 
-  const [
-    updatePopupOpen,
-    setUpdatePopupOpen,
-  ] =
+  const [updatePopupOpen, setUpdatePopupOpen] =
     useState(false);
 
   const updateRef =
-    useRef<
-      Awaited<
-        ReturnType<typeof check>
-      >
-    >(null);
+    useRef<Awaited<ReturnType<typeof check>>>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -58,22 +45,19 @@ export function useUpdater() {
       );
 
       try {
-        const update =
-          await check({
-            timeout: 30000,
-          });
+        const update = await check({
+          timeout: 30000,
+        });
 
-        if(cancelled) {
-          if(update) {
-            await update
-              .close()
-              .catch(() => { });
+        if (cancelled) {
+          if (update) {
+            await update.close().catch(() => {});
           }
 
           return;
         }
 
-        if(!update) {
+        if (!update) {
           updateRef.current = null;
 
           setUpdateVersion(null);
@@ -85,30 +69,25 @@ export function useUpdater() {
             "app",
             "updater",
             {
-              action:
-                "no_update_available",
+              action: "no_update_available",
             }
           );
 
           return;
         }
 
-        updateRef.current =
-          update;
+        updateRef.current = update;
 
-        setUpdateVersion(
-          update.version
-        );
+        setUpdateVersion(update.version);
 
         const notes =
-          typeof update.body ===
-            "string"
+          typeof update.body === "string"
             ? update.body.trim()
             : "";
 
         setUpdateNotes(
           notes ||
-          "Deze update bevat verbeteringen en bugfixes."
+            "Deze update bevat verbeteringen en bugfixes."
         );
 
         setUpdatePopupOpen(true);
@@ -121,22 +100,19 @@ export function useUpdater() {
           "app",
           "updater",
           {
-            action:
-              "update_available",
-            version:
-              update.version,
+            action: "update_available",
+            version: update.version,
           }
         );
-      } catch(error) {
+      } catch (error) {
         console.warn(
           "Updatecontrole niet beschikbaar:",
           error
         );
 
-        diagnosticError(
-          "UPDATER",
-          error
-        );
+        updateRef.current = null;
+
+        diagnosticError("UPDATER", error);
       }
     }
 
@@ -148,13 +124,9 @@ export function useUpdater() {
   }, []);
 
   async function handleInstallUpdate() {
-    const update =
-      updateRef.current;
+    const update = updateRef.current;
 
-    if(
-      !update ||
-      updateInstalling
-    ) {
+    if (!update || updateInstalling) {
       return;
     }
 
@@ -165,10 +137,8 @@ export function useUpdater() {
         "app",
         "updater",
         {
-          action:
-            "install_started",
-          version:
-            update.version,
+          action: "install_started",
+          version: update.version,
         }
       );
 
@@ -177,108 +147,90 @@ export function useUpdater() {
       );
 
       let downloaded = 0;
+      let contentLength: number | undefined;
 
-      let contentLength:
-        | number
-        | undefined;
+      await update.downloadAndInstall((event) => {
+        switch (event.event) {
+          case "Started":
+            contentLength = event.data.contentLength;
 
-      await update.downloadAndInstall(
-        (event) => {
-          switch(
-          event.event
-          ) {
-            case "Started":
-              contentLength =
-                event.data
-                  .contentLength;
+            diagnosticLog(
+              "UPDATER",
+              `download_started version=${update.version}`
+            );
 
-              diagnosticLog(
-                "UPDATER",
-                `download_started version=${update.version}`
+            setUpdateStatus(
+              `Update ${update.version} downloaden...`
+            );
+
+            break;
+
+          case "Progress":
+            downloaded += event.data.chunkLength;
+
+            if (contentLength && contentLength > 0) {
+              const percentage = Math.min(
+                100,
+                Math.round(
+                  (downloaded / contentLength) * 100
+                )
               );
 
               setUpdateStatus(
-                `Update ${update.version} downloaden...`
+                `Update ${update.version} downloaden... ${percentage}%`
               );
+            }
 
-              break;
+            break;
 
-            case "Progress":
-              downloaded +=
-                event.data
-                  .chunkLength;
+          case "Finished":
+            diagnosticLog(
+              "UPDATER",
+              `download_finished version=${update.version}`
+            );
 
-              if(
-                contentLength &&
-                contentLength > 0
-              ) {
-                const percentage =
-                  Math.min(
-                    100,
-                    Math.round(
-                      (
-                        downloaded /
-                        contentLength
-                      ) * 100
-                    )
-                  );
+            setUpdateStatus(
+              "Update gedownload. Installeren..."
+            );
 
-                setUpdateStatus(
-                  `Update ${update.version} downloaden... ${percentage}%`
-                );
-              }
-
-              break;
-
-            case "Finished":
-              diagnosticLog(
-                "UPDATER",
-                `download_finished version=${update.version}`
-              );
-
-              setUpdateStatus(
-                "Update gedownload. Installeren..."
-              );
-
-              break;
-          }
+            break;
         }
-      );
+      });
 
       setUpdateStatus(
-        "Update wordt geïnstalleerd..."
+        "Update geïnstalleerd. SDJFAM Chat wordt opnieuw gestart..."
       );
 
       recordDiagnosticEvent(
         "app",
         "updater",
         {
-          action:
-            "install_triggered",
-          version:
-            update.version,
+          action: "install_triggered",
+          version: update.version,
         }
       );
-    } catch(error) {
+
+      updateRef.current = null;
+
+      await relaunch();
+    } catch (error) {
       console.error(
-        "Update installeren mislukt:",
+        "Update installeren of herstarten mislukt:",
         error
       );
 
-      diagnosticError(
-        "UPDATER",
-        error
-      );
+      updateRef.current = null;
+
+      diagnosticError("UPDATER", error);
 
       setUpdateStatus(
-        `Update mislukt: ${String(
-          error
-        )}`
+        `Update of herstart mislukt: ${String(error)}`
       );
 
       setUpdateInstalling(false);
     }
   }
+
   return {
     updateVersion,
     updateInstalling,
@@ -286,6 +238,6 @@ export function useUpdater() {
     updateNotes,
     updatePopupOpen,
     setUpdatePopupOpen,
-    handleInstallUpdate
+    handleInstallUpdate,
   };
 }

@@ -41,11 +41,7 @@ pub struct EventUser {
 }
 
 impl EventUser {
-    pub fn new(
-        id: Option<String>,
-        username: Option<String>,
-        display_name: Option<String>,
-    ) -> Self {
+    pub fn new(id: Option<String>, username: Option<String>, display_name: Option<String>) -> Self {
         Self {
             id,
             username,
@@ -61,14 +57,8 @@ pub struct EventAmount {
 }
 
 impl EventAmount {
-    pub fn new(
-        value: f64,
-        currency: Option<String>,
-    ) -> Self {
-        Self {
-            value,
-            currency,
-        }
+    pub fn new(value: f64, currency: Option<String>) -> Self {
+        Self { value, currency }
     }
 }
 
@@ -86,11 +76,7 @@ pub struct SdjfamEvent {
 }
 
 impl SdjfamEvent {
-    pub fn new(
-        id: impl Into<String>,
-        platform: Platform,
-        event_type: EventType,
-    ) -> Self {
+    pub fn new(id: impl Into<String>, platform: Platform, event_type: EventType) -> Self {
         Self {
             id: id.into(),
             platform,
@@ -104,42 +90,27 @@ impl SdjfamEvent {
         }
     }
 
-    pub fn with_user(
-        mut self,
-        user: EventUser,
-    ) -> Self {
+    pub fn with_user(mut self, user: EventUser) -> Self {
         self.user = Some(user);
         self
     }
 
-    pub fn with_message(
-        mut self,
-        message: impl Into<String>,
-    ) -> Self {
+    pub fn with_message(mut self, message: impl Into<String>) -> Self {
         self.message = Some(message.into());
         self
     }
 
-    pub fn with_amount(
-        mut self,
-        amount: EventAmount,
-    ) -> Self {
+    pub fn with_amount(mut self, amount: EventAmount) -> Self {
         self.amount = Some(amount);
         self
     }
 
-    pub fn with_raw_event_type(
-        mut self,
-        raw_event_type: impl Into<String>,
-    ) -> Self {
+    pub fn with_raw_event_type(mut self, raw_event_type: impl Into<String>) -> Self {
         self.raw_event_type = Some(raw_event_type.into());
         self
     }
 
-    pub fn with_metadata(
-        mut self,
-        metadata: serde_json::Value,
-    ) -> Self {
+    pub fn with_metadata(mut self, metadata: serde_json::Value) -> Self {
         self.metadata = metadata;
         self
     }
