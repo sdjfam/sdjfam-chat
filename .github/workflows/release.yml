@@ -9,6 +9,7 @@ on:
         type: choice
         options:
           - v0.1.11
+          - v2.0.1
   push:
     tags:
       - "v*"
@@ -34,6 +35,14 @@ jobs:
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+
+      - name: Verify Bun
+        run: bun --version
 
       - name: Install frontend dependencies
         run: npm ci
@@ -62,6 +71,23 @@ jobs:
             throw "GitHub secret VITE_TWITCH_CLIENT_ID ontbreekt."
           }
 
+      - name: Validate existing v2.0.1 release tag
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag == 'v2.0.1'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const tag = 'v2.0.1';
+            const expected = '347738fc36fc93833498f4550971e0944152d1b8';
+            const {data: ref} = await github.rest.git.getRef({...context.repo, ref: 'tags/' + tag});
+            let sha = ref.object.sha;
+            if (ref.object.type === 'tag') {
+              const {data: annotated} = await github.rest.git.getTag({...context.repo, tag_sha: sha});
+              sha = annotated.object.sha;
+            }
+            if (sha !== expected) {
+              throw new Error('v2.0.1 tag target changed; refusing to publish.');
+            }
+            core.info('Validated v2.0.1 -> ' + sha);
       - name: Regression and security gate
         run: |
           npm run build:sidecar
@@ -88,7 +114,7 @@ jobs:
           powershell -ExecutionPolicy Bypass -File scripts/verify-windows-bundle.ps1
 
       - name: Prepare historical release without changing latest
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag == 'v0.1.11'
         id: historical
         uses: actions/github-script@v7
         with:
@@ -118,7 +144,7 @@ jobs:
             }
             core.setOutput('release_id', String(release.id));
 
-      - name: Build and publish Tauri release
+      - name: Build and publish regular Tauri release
         if: github.event_name != 'workflow_dispatch'
         uses: tauri-apps/tauri-action@v0
         env:
@@ -143,8 +169,25 @@ jobs:
           releaseDraft: false
           prerelease: false
           includeUpdaterJson: true
+
+      - name: Build and publish SDJFAM Chat v2.0.1 BIG ONE
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag == 'v2.0.1'
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          VITE_TWITCH_CLIENT_ID: ${{ secrets.VITE_TWITCH_CLIENT_ID }}
+        with:
+          releaseCommitish: ${{ github.event.repository.default_branch }}
+          tagName: v__VERSION__
+          releaseName: "SDJFAM Chat v2.0.1 BIG ONE"
+          releaseBody: "SDJFAM Chat v2.0.1 BIG ONE - Windows NSIS installer, MSI installer en updater-metadata. Gebouwd vanaf de gecontroleerde bestaande v2.0.1-tag."
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: true
       - name: Publish recovered v0.1.11 assets
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag == 'v0.1.11'
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
