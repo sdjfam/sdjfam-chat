@@ -1,5 +1,4 @@
 
-
 export type YouTubeLoginResult = {
   message: string;
   video_id: string;

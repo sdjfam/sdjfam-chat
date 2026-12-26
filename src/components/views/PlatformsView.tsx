@@ -1,3 +1,4 @@
+
 // @ts-ignore
 import React from "react";
 import { TwitchIcon } from "../../platforms/twitch/TwitchIcon";
@@ -54,37 +55,54 @@ export function PlatformsView({
   ];
 
   return (
-    <div className="cockpit-view-container scrollable">
+    <div className="cockpit-view-container scrollable platforms-view">
       <div className="cockpit-header-row">
         <div>
           <h2>Platforms → Status & Gezondheid</h2>
-          <p>Overzicht van verbindingsstatus, chatbeschikbaarheid en LIVE-events per platform.</p>
+          <p>
+            Overzicht van verbindingsstatus, chatbeschikbaarheid en LIVE-events
+            per platform.
+          </p>
         </div>
       </div>
 
-      <div className="platforms-grid-stack">
-        {platforms.map((p, idx) => (
-          <div key={idx} className={`platform-status-card ${p.connected ? "online" : "offline"}`}>
+      <div className="platforms-grid-stack platforms-compact-grid">
+        {platforms.map((p) => (
+          <div
+            key={p.name}
+            className={`platform-status-card ${p.connected ? "online" : "offline"}`}
+          >
             <div className="card-top">
-              <div className="platform-icon-wrap" style={{ color: p.color }}>
+              <div
+                className="platform-icon-wrap"
+                style={{ color: p.color }}
+              >
                 {p.icon}
               </div>
+
               <div className="platform-info">
                 <h4>{p.name}</h4>
-                <span className={`status-text ${p.connected ? "online" : "offline"}`}>
-                  {p.connected ? "● Verbonden & Operationeel" : "○ Offline / Niet Gekoppeld"}
+                <span
+                  className={`status-text ${p.connected ? "online" : "offline"}`}
+                >
+                  {p.connected
+                    ? "● Verbonden & Operationeel"
+                    : "○ Offline / Niet Gekoppeld"}
                 </span>
               </div>
             </div>
-            <div className="obs-stats-box" style={{ marginTop: 12 }}>
+
+            <div className="obs-stats-box">
               <div className="stat-row">
                 <span>Verbindingsstatus:</span>
                 <strong>{p.status}</strong>
               </div>
+
               <div className="stat-row">
                 <span>Chat Beschikbaarheid:</span>
                 <strong>{p.chat}</strong>
               </div>
+
               <div className="stat-row">
                 <span>LIVE Events:</span>
                 <strong>{p.events}</strong>

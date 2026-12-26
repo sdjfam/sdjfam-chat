@@ -1,11 +1,20 @@
-# Logs
-logs
+# ==========================================
+# SDJFAM Chat - Git Ignore
+# ==========================================
+
+# Logs and diagnostic reports
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
+
+# Local Cargo dependency reports
+src-tauri/cargo-outdated-after-update.txt
+src-tauri/cargo-outdated-full.txt
+src-tauri/cargo-update-log.txt
 
 # Dependencies
 node_modules/
@@ -16,10 +25,16 @@ dist-ssr/
 target/
 src-tauri/target/
 
-# Local files
+# Local configuration
 *.local
 
-# Editor directories and files
+# Private credentials and environment files
+.env
+.env.*
+!.env.example
+youtube-oauth.json
+
+# Editor and IDE files
 .vscode/*
 !.vscode/extensions.json
 .idea/
@@ -30,17 +45,13 @@ src-tauri/target/
 *.sln
 *.sw?
 
-# SDJFAM Chat private credentials
-.env
-.env.*
-!.env.example
-youtube-oauth.json
-
-# Local development checkpoints / backups
+# Local development checkpoints and backups
 src-tauri/src/lib-*.rs
 src/App-*.tsx
 
-# Downloaded YouTube API documentation used during development
+# Downloaded development documentation
 src-tauri/streaming-live-chat.html
-# Generated resource fallback for the compiled TikTok sidecar
+
+# Generated TikTok sidecar executables
 src-tauri/binaries/tiktok-chat-helper.exe
+src-tauri/binaries/tiktok-chat-helper-*-pc-windows-msvc.exe

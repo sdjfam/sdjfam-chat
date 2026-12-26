@@ -1,0 +1,101 @@
+
+name: SDJFAM Chat CI
+
+on:
+  push:
+    branches:
+      - main
+      - maintenance/full-modernization
+      - feature/platforms-compact-layout
+  pull_request:
+    branches:
+      - main
+      - maintenance/full-modernization
+      - feature/platforms-compact-layout
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sdjfam-chat-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-windows:
+    name: Build and test Windows
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Create CI YouTube OAuth placeholder
+        shell: powershell
+        run: |
+          $oauth = @{
+            installed = @{
+              client_id = "ci-placeholder"
+              client_secret = "ci-placeholder"
+              auth_uri = "https://accounts.google.com/o/oauth2/auth"
+              token_uri = "https://oauth2.googleapis.com/token"
+            }
+          } | ConvertTo-Json -Depth 3
+
+          [System.IO.File]::WriteAllText(
+            (Join-Path $PWD "youtube-oauth.json"),
+            $oauth,
+            (New-Object System.Text.UTF8Encoding($false))
+          )
+
+      - name: Build TikTok sidecar
+        run: npm run build:sidecar
+
+      - name: Verify TikTok sidecar
+        shell: powershell
+        run: |
+          $helper = "src-tauri/binaries/tiktok-chat-helper-x86_64-pc-windows-msvc.exe"
+
+          if (!(Test-Path $helper)) {
+            throw "TikTok sidecar ontbreekt."
+          }
+
+          & ".\$helper" --self-test
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "TikTok sidecar self-test mislukt."
+          }
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Run JavaScript regression tests
+        run: node --test tests/*.cjs tests/*.mjs
+
+      - name: Run Rust tests
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+
+      - name: Check Rust compilation
+        run: cargo check --locked --manifest-path src-tauri/Cargo.toml
+
+      - name: Audit npm dependencies
+        run: npm audit --audit-level=high
+
+      - name: Verify patch formatting
+        run: git diff --check
