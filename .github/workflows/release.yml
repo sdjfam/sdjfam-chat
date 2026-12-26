@@ -1,3 +1,4 @@
+
 name: Release SDJFAM Chat
 
 on:
@@ -16,6 +17,7 @@ jobs:
   build-windows:
     name: Build and publish Windows release
     runs-on: windows-latest
+    timeout-minutes: 90
 
     steps:
       - name: Checkout repository
@@ -34,8 +36,12 @@ jobs:
         with:
           bun-version: 1.5.0
 
-      - name: Verify Bun
-        run: bun --version
+      - name: Verify toolchain
+        shell: powershell
+        run: |
+          node --version
+          npm --version
+          bun --version
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
@@ -45,10 +51,16 @@ jobs:
 
       - name: Validate release version
         shell: powershell
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
           $package = Get-Content package.json -Raw | ConvertFrom-Json
           $tauri = Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json
-          $tagVersion = "${{ github.ref_name }}".TrimStart("v")
+          $tagVersion = $env:RELEASE_TAG -replace '^v', ''
+
+          if ($tagVersion -notmatch '^\d+\.\d+\.\d+([-.+][0-9A-Za-z.-]+)?$') {
+            throw "Ongeldige release-tag: $env:RELEASE_TAG"
+          }
 
           if ($package.version -ne $tagVersion) {
             throw "Git-tag ($tagVersion) komt niet overeen met package.json ($($package.version))."
@@ -60,29 +72,52 @@ jobs:
 
           Write-Host "Releaseversie gecontroleerd: $tagVersion"
 
-      - name: Create YouTube OAuth resource
+      - name: Validate required GitHub secrets
         shell: powershell
         env:
           YOUTUBE_OAUTH_JSON: ${{ secrets.YOUTUBE_OAUTH_JSON }}
+          VITE_TWITCH_CLIENT_ID: ${{ secrets.VITE_TWITCH_CLIENT_ID }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         run: |
           if ([string]::IsNullOrWhiteSpace($env:YOUTUBE_OAUTH_JSON)) {
             throw "GitHub secret YOUTUBE_OAUTH_JSON ontbreekt."
           }
 
+          if ([string]::IsNullOrWhiteSpace($env:VITE_TWITCH_CLIENT_ID)) {
+            throw "GitHub secret VITE_TWITCH_CLIENT_ID ontbreekt."
+          }
+
+          if ([string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY)) {
+            throw "GitHub secret TAURI_SIGNING_PRIVATE_KEY ontbreekt."
+          }
+
+          Write-Host "Vereiste GitHub Secrets zijn aanwezig."
+
+      - name: Create YouTube OAuth resource
+        shell: powershell
+        env:
+          YOUTUBE_OAUTH_JSON: ${{ secrets.YOUTUBE_OAUTH_JSON }}
+        run: |
+          $oauthPath = Join-Path $PWD "youtube-oauth.json"
+
+          try {
+            $oauth = $env:YOUTUBE_OAUTH_JSON | ConvertFrom-Json -ErrorAction Stop
+
+            if (!$oauth.installed.client_id -or !$oauth.installed.client_secret) {
+              throw "YouTube OAuth-configuratie bevat geen geldige installed-clientgegevens."
+            }
+          }
+          catch {
+            throw "YouTube OAuth-configuratie is ongeldig: $($_.Exception.Message)"
+          }
+
           [System.IO.File]::WriteAllText(
-            (Join-Path $PWD "youtube-oauth.json"),
+            $oauthPath,
             $env:YOUTUBE_OAUTH_JSON,
             (New-Object System.Text.UTF8Encoding($false))
           )
 
-      - name: Validate Twitch Client ID
-        shell: powershell
-        env:
-          VITE_TWITCH_CLIENT_ID: ${{ secrets.VITE_TWITCH_CLIENT_ID }}
-        run: |
-          if ([string]::IsNullOrWhiteSpace($env:VITE_TWITCH_CLIENT_ID)) {
-            throw "GitHub secret VITE_TWITCH_CLIENT_ID ontbreekt."
-          }
+          Write-Host "YouTube OAuth-resource aangemaakt."
 
       - name: Build TikTok sidecar
         run: npm run build:sidecar
@@ -101,6 +136,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) {
             throw "TikTok sidecar self-test mislukt."
           }
+
+          Write-Host "TikTok sidecar-controle geslaagd."
 
       - name: Build frontend
         env:
@@ -123,11 +160,26 @@ jobs:
         run: git diff --check
 
       - name: Build and inspect Windows installers
+        shell: powershell
         env:
           VITE_TWITCH_CLIENT_ID: ${{ secrets.VITE_TWITCH_CLIENT_ID }}
-        shell: powershell
         run: |
-          npm run tauri -- build --bundles nsis,msi --config '{"bundle":{"createUpdaterArtifacts":false}}'
+          $configPath = Join-Path $env:RUNNER_TEMP "tauri-release-config.json"
+          $configJson = '{"bundle":{"createUpdaterArtifacts":false}}'
+
+          [System.IO.File]::WriteAllText(
+            $configPath,
+            $configJson,
+            (New-Object System.Text.UTF8Encoding($false))
+          )
+
+          if (!(Test-Path $configPath)) {
+            throw "Tauri release-configuratie kon niet worden aangemaakt."
+          }
+
+          Get-Content $configPath -Raw | ConvertFrom-Json -ErrorAction Stop | Out-Null
+
+          npm.cmd run tauri -- build --bundles nsis,msi --config "$configPath"
 
           if ($LASTEXITCODE -ne 0) {
             throw "Production installer build failed."
@@ -138,6 +190,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) {
             throw "Windows installer verification failed."
           }
+
+          Write-Host "Windows NSIS- en MSI-installers gecontroleerd."
 
       - name: Publish SDJFAM Chat release
         uses: tauri-apps/tauri-action@v0
