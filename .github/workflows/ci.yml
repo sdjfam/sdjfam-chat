@@ -1,0 +1,63 @@
+name: SDJFAM Chat CI
+
+on:
+  push:
+    branches:
+      - main
+      - maintenance/full-modernization
+      - feature/platforms-compact-layout
+  pull_request:
+    branches:
+      - main
+      - maintenance/full-modernization
+      - feature/platforms-compact-layout
+
+permissions:
+  contents: read
+
+jobs:
+  test-windows:
+    name: Build and test Windows
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build TikTok sidecar
+        run: npm run build:sidecar
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Run JavaScript regression tests
+        run: node --test tests/*.cjs tests/*.mjs
+
+      - name: Run Rust tests
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+
+      - name: Check Rust compilation
+        run: cargo check --locked --manifest-path src-tauri/Cargo.toml
+
+      - name: Audit npm dependencies
+        run: npm audit --audit-level=high
+
+      - name: Verify patch formatting
+        run: git diff --check

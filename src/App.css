@@ -2159,3 +2159,150 @@ UPDATE POPUP
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* =========================================
+   SDJFAM STATISTICS — LIVE DASHBOARD
+   ========================================= */
+
+.statistics-overview {
+  margin-bottom: 22px;
+  padding: 18px;
+  border: 1px solid #252a35;
+  border-radius: 14px;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(121, 168, 255, 0.09),
+      rgba(20, 24, 34, 0.96) 55%
+    );
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.18);
+}
+
+.statistics-overview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.statistics-overview-header h3 {
+  margin: 0;
+  color: #f5f7fb;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.statistics-live-indicator {
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 44, 85, 0.3);
+  border-radius: 20px;
+  background: rgba(255, 44, 85, 0.1);
+  color: #ff526d;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.statistics-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.statistics-summary-card {
+  min-width: 0;
+  min-height: 112px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #303747;
+  border-radius: 11px;
+  background: rgba(9, 11, 16, 0.65);
+}
+
+.statistics-summary-card > span {
+  color: #929bad;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.statistics-summary-card > strong {
+  color: #79a8ff;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  overflow-wrap: anywhere;
+}
+
+.statistics-summary-card > small {
+  color: #747e90;
+  font-size: 10px;
+}
+
+.statistics-section-heading {
+  margin: 0 0 14px;
+}
+
+.statistics-section-heading h3 {
+  margin: 0;
+  color: #f5f7fb;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.statistics-section-heading p {
+  margin: 4px 0 0;
+  color: #858e9f;
+  font-size: 11px;
+}
+
+@media (max-width: 760px) {
+  .statistics-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .statistics-overview {
+    padding: 13px;
+  }
+
+  .statistics-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .statistics-summary-card {
+    min-height: 88px;
+  }
+}
+
+/* SDJFAM STATISTICS — PLATFORM SPACING */
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.statistics-section-heading {
+  margin-bottom: 18px;
+}
+
+.dashboard-grid .dashboard-panel {
+  min-width: 0;
+  padding: 20px;
+}
+
+@media (max-width: 760px) {
+  .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}

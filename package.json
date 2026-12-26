@@ -1,37 +1,42 @@
 {
   "name": "sdjfam-chat",
   "private": true,
-  "version": "2.0.1",
+  "version": "2.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "build:sidecar": "bun build ./tiktok-chat-helper.mjs --compile --target=bun-windows-x64 --outfile ./src-tauri/binaries/tiktok-chat-helper-x86_64-pc-windows-msvc.exe && node scripts/prepare-sidecar.mjs",
+    "build:sidecar": ".\\node_modules\\bun\\bin\\bun.exe build ./tiktok-chat-helper.mjs --compile --target=bun-windows-x64 --outfile ./src-tauri/binaries/tiktok-chat-helper-x86_64-pc-windows-msvc.exe && node scripts/prepare-sidecar.mjs",
     "dev:tauri": "npm run build:sidecar && npm run dev",
     "test:live-stats": "node --test tests/live-stats.test.cjs tests/tiktok-sidecar.test.mjs tests/tiktok-hook.test.cjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "@tauri-apps/api": "^2",
-    "@tauri-apps/plugin-opener": "^2",
-    "@tauri-apps/plugin-shell": "^2.3.6",
-    "@tauri-apps/plugin-updater": "^2.11.0",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-opener": "^2.7.3",
+    "@tauri-apps/plugin-shell": "^2.6.0",
+    "@tauri-apps/plugin-updater": "^2.14.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
-    "tiktok-live-connector": "^2.4.4",
+    "tiktok-live-connector": "^2.6.0",
     "tmi.js": "^1.8.5"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2",
-    "@types/react": "^19.1.8",
-    "@types/react-dom": "^19.1.6",
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@types/tmi.js": "^1.8.6",
-    "@vitejs/plugin-react": "^4.6.0",
-    "bun": "^1.4.2",
-    "typescript": "~5.8.3",
-    "vite": "^7.0.4"
+    "@vitejs/plugin-react": "^6.4.0",
+    "bun": "^1.5.0",
+    "typescript": "^7.1.2",
+    "typescript-legacy": "npm:@typescript/typescript6@^6.0.2",
+    "vite": "^8.4.6"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "bun@1.5.0": true
   }
 }
